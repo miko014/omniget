@@ -22,13 +22,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install NDK and platform
         run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "ndk;28.2.13676358"
           sdkmanager "platforms;android-37" || true
+          sdkmanager --list_installed | head -40
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
