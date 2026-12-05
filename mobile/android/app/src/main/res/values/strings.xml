@@ -210,6 +210,9 @@
   <string name="set_format">Format</string>
   <string name="set_concurrency">Download at once</string>
   <string name="set_concurrency_value">%1$d</string>
+  <string name="set_watermark_section">TikTok &amp; Douyin</string>
+  <string name="set_no_watermark">Without watermark</string>
+  <string name="set_no_watermark_footer">When the site offers a version with no watermark, that one is downloaded</string>
   <string name="set_computers">Computers</string>
   <string name="set_paired">Paired computers</string>
   <string name="set_paired_value">%1$d</string>

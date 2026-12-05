@@ -404,6 +404,7 @@ impl MobileCore {
             default_quality: p.default_quality,
             default_format: p.default_format,
             language: s.language,
+            no_watermark: s.no_watermark,
         }
     }
 
@@ -418,6 +419,7 @@ impl MobileCore {
             "proxyUrl": s.proxy_url.trim(),
             "autoUpdate": s.auto_update && !self.platform.ios(),
             "language": s.language,
+            "noWatermark": s.no_watermark,
         });
         self.core.patch_settings(&patch)?;
         let p = Prefs { default_quality: s.default_quality, default_format: s.default_format };

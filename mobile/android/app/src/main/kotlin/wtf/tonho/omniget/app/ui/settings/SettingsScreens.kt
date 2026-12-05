@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -100,6 +102,27 @@ private fun <T> PickerRow(title: String, value: String, options: List<T>, select
   }
 }
 
+/** 一行开关（iOS Form 的 Toggle）：右边胶囊，整行点了切换 */
+@Composable
+private fun ToggleRow(title: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+  GroupedRow(
+    title,
+    onClick = if (enabled) ({ onChange(!checked) }) else null,
+    trailing = {
+      Box(
+        Modifier
+          .width(46.dp)
+          .height(28.dp)
+          .clip(RoundedCornerShape(14.dp))
+          .background(if (checked) Palette.accent else Palette.ink4.copy(alpha = 0.45f)),
+        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+      ) {
+        Box(Modifier.padding(horizontal = 3.dp).size(22.dp).clip(RoundedCornerShape(11.dp)).background(Palette.card))
+      }
+    },
+  )
+}
+
 /**
  07-main。真数据时清晰度、格式、同时下载读写核心的设置（[OmniGetRuntime.saveSettings]）；demo 时是设计稿的固定值。
  pairedCount：配对过几台电脑（远程控制接上以前是 0）。
@@ -129,6 +152,11 @@ fun SettingsScreen(onBack: () -> Unit, onProxy: () -> Unit, onAbout: () -> Unit,
       GroupedDivider()
       PickerRow(str(R.string.set_concurrency), str(R.string.set_concurrency_value, conc), (1..5).toList(), conc, { cLabels.getValue(it) }, enabled = st != null) { n ->
         st?.let { OmniGetRuntime.saveSettings(it.copy(concurrency = n.toUInt())) }
+      }
+    }
+    GroupedSection(header = str(R.string.set_watermark_section), footer = str(R.string.set_no_watermark_footer)) {
+      ToggleRow(str(R.string.set_no_watermark), checked = st?.noWatermark ?: true, enabled = st != null) { on ->
+        st?.let { OmniGetRuntime.saveSettings(it.copy(noWatermark = on)) }
       }
     }
     GroupedSection(header = str(R.string.set_computers)) {
