@@ -23,7 +23,9 @@ for abi in "${ABIS[@]}"; do
   echo "解开 Python ${PY_VERSION}（${abi}）"
   rm -rf "$OUT"
   mkdir -p "$OUT"
-  tar -xzf "$WORK/dl/python/python-$PY_VERSION-$arch-linux-android.tar.gz" -C "$OUT" prefix README.md
+  # 包里顶层是 ./prefix、./README.md 和两个小脚本。不点名成员地整包解开：
+  # 点名写 prefix 时 macOS 的 bsdtar 认得（按目录前缀匹配），Linux 的 GNU tar 只认完整成员名，会报 Not found in archive
+  tar -xzf "$WORK/dl/python/python-$PY_VERSION-$arch-linux-android.tar.gz" -C "$OUT"
   echo "$PY_VERSION" >"$OUT/VERSION"
 done
 
