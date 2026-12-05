@@ -44,7 +44,11 @@ jobs:
       - name: Build Rust core and Kotlin bindings
         run: bash mobile/scripts/build-rust-android.sh
       - name: Build download engine payload
-        run: bash mobile/scripts/android-engine/build.sh
+        run: |
+          # The repo stores these scripts without the executable bit (they were run
+          # locally on a Mac where the mode was set); the engine build calls them directly.
+          chmod +x mobile/scripts/*.sh mobile/scripts/android-engine/*.sh
+          bash mobile/scripts/android-engine/build.sh
       - name: Build debug APKs
         working-directory: mobile/android
         run: |
