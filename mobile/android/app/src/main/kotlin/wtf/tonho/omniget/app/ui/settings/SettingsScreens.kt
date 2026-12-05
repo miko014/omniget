@@ -1,5 +1,7 @@
 package wtf.tonho.omniget.app.ui.settings
 
+import android.content.Intent
+import android.net.Uri
 import androidx.annotation.StringRes
 import wtf.tonho.omniget.app.R
 import wtf.tonho.omniget.app.core.OmniGetRuntime
@@ -38,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -229,6 +232,11 @@ private val LICENSES = listOf(
 /** 07-about：logo、版本、许可证列表 */
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
+  val context = LocalContext.current
+  // 外链交给系统浏览器打开（App 里没有内置浏览器组件）
+  fun openLink(url: String) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+  }
   SettingsPage(str(R.string.set_about), onBack) {
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
       OmniGetLogo(size = 72.dp)
@@ -240,7 +248,9 @@ fun AboutScreen(onBack: () -> Unit) {
       Text(str(R.string.about_tagline), style = OmniGetType.footnote, color = Palette.ink3, textAlign = TextAlign.Center)
     }
     GroupedSection {
-      GroupedRow(str(R.string.set_source), sf = Sym.chevronLeftForwardslashChevronRight, value = "GitHub", chevron = true, onClick = {})
+      GroupedRow(str(R.string.set_source), sf = Sym.chevronLeftForwardslashChevronRight, value = "GitHub", chevron = true, onClick = { openLink("https://github.com/tonhowtf/omniget") })
+      GroupedDivider()
+      GroupedRow("Facebook", value = "meido0", chevron = true, onClick = { openLink("https://www.facebook.com/meido0/") })
     }
     GroupedSection(header = str(R.string.set_licenses), footer = str(R.string.about_stills_footer)) {
       LICENSES.forEachIndexed { i, l ->

@@ -1,0 +1,65 @@
+# Builds the native Android app in mobile/ and publishes the APK on a GitHub Release.
+# The download engine (Python + yt-dlp + QuickJS + FFmpeg) and the Rust core are
+# built from source here because the repo does not ship those artifacts.
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-apk]
+permissions:
+  contents: write
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install NDK and platform
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;28.2.13676358"
+          sdkmanager "platforms;android-37" || true
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Build Rust core and Kotlin bindings
+        run: bash mobile/scripts/build-rust-android.sh
+      - name: Build download engine payload
+        run: bash mobile/scripts/android-engine/build.sh
+      - name: Build debug APKs
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+      - name: Collect APKs
+        run: |
+          mkdir -p out
+          find mobile/android/app/build/outputs/apk -name '*.apk' -print -exec cp {} out/ \;
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omniget-apk
+          path: out/*.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="android-build-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" out/*.apk \
+            --title "OmniGet for Android - debug build" \
+            --notes "Debug-signed APK built from the mobile/ app by GitHub Actions. Install it by allowing the browser or file manager to install unknown apps." \
+            --repo "$GITHUB_REPOSITORY"
