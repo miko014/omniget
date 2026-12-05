@@ -63,8 +63,9 @@ for abi in "${ABIS[@]}"; do
   cp "$FF"/lib/lib*_omniget.so "$J/"
   chmod 755 "$J"/*.so
 
-  # 有没有这台电脑的路径
-  for f in "$J"/*.so; do
+  # 有没有这台电脑的路径。官方 Python 包里的 .so 是 python.org 自己编的，里面带着他们的构建路径
+  # （/home/runner/work/cpython-android-source-deps/…），不是这台电脑的；只查我们自己编的：启动器、QuickJS、FFmpeg
+  for f in "$J/libytdlp.so" "$J/libqjs.so" "$J/libffmpeg.so" "$J/libffprobe.so" "$J"/lib*_omniget.so; do
     if LC_ALL=C grep -a -q -F -- "$HOME" "$f"; then
       echo "还有本机路径：$f" >&2
       LC_ALL=C strings -a "$f" | grep -F -- "$HOME" | head -3 >&2
