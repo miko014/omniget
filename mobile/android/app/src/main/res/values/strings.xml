@@ -132,6 +132,10 @@
   <string name="fmt_keep">Keep original format</string>
   <string name="fmt_aac">Audio only · AAC</string>
   <string name="fmt_flac">Audio only · FLAC</string>
+  <string name="quick_best">Best</string>
+  <string name="quick_1080">1080p</string>
+  <string name="quick_720">720p</string>
+  <string name="quick_audio">Audio</string>
   <string name="kind_all">All</string>
   <string name="kind_video">Video</string>
   <string name="kind_audio">Audio</string>

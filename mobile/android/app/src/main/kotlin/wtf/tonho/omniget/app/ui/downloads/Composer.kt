@@ -17,6 +17,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -339,6 +341,18 @@ fun ComposerCard(
         }
         SendButton(enabled = value.text.isNotBlank(), label = str(R.string.composer_send), onClick = { keyboard?.hide(); onSubmit(value.text.trim(), destMac?.id, fmt) })
       }
+      // 第三行：常用画质一键选（认出的网站才显示；剩下的格式还在格式胶囊里）
+      if (plat != null) {
+        Row(
+          Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          QUICK_FORMATS.forEach { q ->
+            QuickChip(str(quickLabel(q)), selected = fmt == q, onClick = { fmt = q })
+          }
+        }
+      }
       if (error != null) {
         // 加任务失败（链接不完整这类）：链接留着，下面一行说原因（橙色小字，和电脑连不上的提示同一个位置）
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -420,6 +434,35 @@ private fun ReadingContent(url: String, plat: String?, dest: String, startedAt: 
     ) {
       Box(Modifier.size(12.dp).clip(RoundedCornerShape(2.dp)).background(Color.White))
     }
+  }
+}
+
+/** 一键画质：Best / 1080p / 720p / 音频，选中的用强调色 */
+private val QUICK_FORMATS = listOf(FmtChoice.Best, FmtChoice.P1080, FmtChoice.P720, FmtChoice.Mp3)
+
+/** 一键画质的短名字（胶囊里放不下「MP4 · 1080p」这么长） */
+@StringRes
+private fun quickLabel(q: FmtChoice): Int = when (q) {
+  FmtChoice.P1080 -> R.string.quick_1080
+  FmtChoice.P720 -> R.string.quick_720
+  FmtChoice.Mp3 -> R.string.quick_audio
+  else -> R.string.quick_best
+}
+
+/** 小胶囊（一键画质）：选中的是强调色浅底 + 强调色字 */
+@Composable
+private fun QuickChip(title: String, selected: Boolean, onClick: () -> Unit) {
+  Row(
+    Modifier
+      .heightIn(min = 30.dp)
+      .clip(CircleShape)
+      .background(if (selected) Palette.accentSoft else Palette.select)
+      .clickable(role = Role.Button, onClick = onClick)
+      .padding(horizontal = 11.dp, vertical = 5.dp)
+      .semantics { contentDescription = title },
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(title, style = OmniGetType.footnote.weight(FontWeight.Medium), color = if (selected) Palette.accentInk else Palette.ink2, maxLines = 1)
   }
 }
 
