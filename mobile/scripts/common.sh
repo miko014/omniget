@@ -54,9 +54,11 @@ mobile_check_paths() {
   fi
 }
 
-# 文件大小（字节）和 MB
+# 文件大小（字节）和 MB（macOS 和 Linux 的 stat 参数不一样）
 mobile_size() {
   local b
-  b=$(stat -f %z "$1")
+  if ! b=$(stat -c %s "$1" 2>/dev/null); then
+    b=$(stat -f %z "$1")
+  fi
   echo "$b 字节（$(awk -v b="$b" 'BEGIN{printf "%.1f", b/1000000}') MB）  $1"
 }

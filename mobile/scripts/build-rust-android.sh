@@ -69,8 +69,13 @@ mkdir -p "$OUT/kotlin/wtf/tonho/omniget/core"
 # 绑定从库里读 UniFFI 的元数据（library 模式）。mobile 配置去了符号，.so 里读不到元数据，
 # 所以从这台电脑上编的同一份库（没去符号）里读：给 Swift / Kotlin 的接口和平台无关（android.rs 的 JNI 入口不经过 UniFFI）
 cargo build -q -p omniget-mobile --lib
+# 电脑上编出来的库：macOS 是 .dylib，Linux（CI）是 .so
+case "$(uname -s)" in
+  Darwin) HOST_LIB="$ROOT/target/debug/libomniget_mobile.dylib" ;;
+  *) HOST_LIB="$ROOT/target/debug/libomniget_mobile.so" ;;
+esac
 cargo run -q -p omniget-mobile --features bindgen --bin uniffi-bindgen -- \
-  generate --library "$ROOT/target/debug/libomniget_mobile.dylib" --language kotlin --out-dir "$OUT/kotlin" --no-format
+  generate --library "$HOST_LIB" --language kotlin --out-dir "$OUT/kotlin" --no-format
 cp "$ROOT/crates/omniget-mobile/kotlin/OmniGetTls.kt" "$OUT/kotlin/wtf/tonho/omniget/core/"
 
 echo "==> rustls-platform-verifier 的 Kotlin 部分"
