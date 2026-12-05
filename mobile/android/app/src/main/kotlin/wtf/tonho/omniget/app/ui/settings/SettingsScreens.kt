@@ -241,7 +241,7 @@ fun AboutScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
       OmniGetLogo(size = 72.dp)
       Spacer(Modifier.height(14.dp))
-      Text("OmniGet", style = OmniGetType.title2.copy(fontWeight = FontWeight.Bold))
+      Text(str(R.string.app_name), style = OmniGetType.title2.copy(fontWeight = FontWeight.Bold))
       Spacer(Modifier.height(4.dp))
       Text(str(R.string.about_version, BuildConfig.VERSION_NAME), style = OmniGetType.subheadline, color = Palette.ink3)
       Spacer(Modifier.height(10.dp))

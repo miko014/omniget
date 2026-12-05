@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- English (default). "Manage Computers › Add Computer" and "pairing code" must match the wording the desktop app uses under Settings › Phones. -->
 <resources>
-  <string name="app_name" translatable="false">OmniGet</string>
-  <string name="share_label">Download with OmniGet</string>
+  <string name="app_name" translatable="false">Meidoz dl</string>
+  <string name="share_label">Download with Meidoz dl</string>
   <string name="tab_downloads">Downloads</string>
   <string name="tab_library">Library</string>
   <string name="tab_search">Search</string>
