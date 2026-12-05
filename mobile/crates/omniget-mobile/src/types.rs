@@ -533,6 +533,8 @@ pub struct MobileSettings {
     pub default_format: String,
     /// 界面语言：空 = 跟随系统
     pub language: String,
+    /// 抖音 / TikTok 默认下不带水印的版本
+    pub no_watermark: bool,
 }
 
 /// 排错用：版本、平台、实际用的语言、证书校验、外部程序

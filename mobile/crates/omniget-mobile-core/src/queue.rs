@@ -901,8 +901,13 @@ impl Core {
         self.note_auth(&h, &ctx.auth, &job);
         let req = job.req.clone();
         let preset = req.preset.as_deref().and_then(|n| self.preset(n));
-        let no_watermark = preset.as_ref().map(|p| p.steps.iter().any(|s| matches!(Step::parse(s), Step::NoWatermark))).unwrap_or(false);
         let d = detect::detect(&job.url).ok_or_else(|| anyhow!(tr!("链接无效")))?;
+        // 抖音 / TikTok：没指定预设时，按设置里那一项（手机端默认开）挑不带水印的格式
+        let no_watermark = preset
+            .as_ref()
+            .map(|p| p.steps.iter().any(|s| matches!(Step::parse(s), Step::NoWatermark)))
+            .unwrap_or(false)
+            || (d.plat == Some("tiktok") && self.settings.read().unwrap().no_watermark);
         let mut eng = job.eng;
         let mut kind_hint = if req.audio_only { "audio" } else { "video" };
 

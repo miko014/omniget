@@ -187,6 +187,8 @@ pub struct Settings {
     pub cookies_from_browser: String,
     /// 界面语言：空 = 跟随系统（系统的首选语言都不支持时用英文）；zh-CN / en / zh-TW / ja / ko / es / fr / de。见 i18n.rs
     pub language: String,
+    /// 抖音 / TikTok 默认下不带水印的版本（手机端设置里可以关）。桌面端用预设里的步骤，不看这一项
+    pub no_watermark: bool,
 }
 
 impl Default for Settings {
@@ -221,6 +223,7 @@ impl Default for Settings {
             proxy_url: String::new(),
             cookies_from_browser: String::new(),
             language: String::new(),
+            no_watermark: true,
         }
     }
 }
