@@ -29,13 +29,16 @@ jobs:
           echo "sdkmanager: $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "ndk;28.2.13676358"
-          "$SDKM" "platforms;android-37" || "$SDKM" --list | grep -i "platforms;android-3" | head -20
+          "$SDKM" "platforms;android-37.0" || "$SDKM" "platforms;android-36"
+          "$SDKM" "build-tools;37.0.0" || true
           "$SDKM" --list_installed | head -40
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,x86_64-linux-android
+      - name: Ensure Android Rust targets
+        run: rustup target add aarch64-linux-android x86_64-linux-android
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
       - name: Build Rust core and Kotlin bindings
